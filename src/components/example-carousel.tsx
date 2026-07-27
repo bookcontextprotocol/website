@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { Pause, Play } from "lucide-react";
+import { Tabs } from "radix-ui";
 
 const examples = [
   {
@@ -58,35 +60,27 @@ const examples = [
     receiptUsage: null,
     receiptCost: null,
   },
-];
+] as const;
+
+type ExampleTool = (typeof examples)[number]["tool"];
 
 function ExampleContent({ ex }: { ex: (typeof examples)[number] }) {
   return (
     <>
-      {/* Request label */}
       <div className="flex items-center gap-2 pb-3 pl-6">
-        <span className="inline-block size-1.5 bg-accent" />
-        <span className="font-pixel text-xs text-muted-foreground">
-          request
-        </span>
+        <span className="inline-block size-1.5 bg-accent" aria-hidden="true" />
+        <span className="font-pixel text-xs text-muted-foreground">request</span>
       </div>
 
-      {/* Query */}
       <div className="border border-border bg-muted p-6">
-        <p className="font-pixel text-sm break-all sm:break-normal">
-          {ex.query}
-        </p>
+        <p className="font-pixel text-sm break-all sm:break-normal">{ex.query}</p>
       </div>
 
-      {/* Response label */}
       <div className="flex items-center gap-2 py-3 pl-6">
-        <span className="inline-block size-1.5 bg-accent" />
-        <span className="font-pixel text-xs text-muted-foreground">
-          response
-        </span>
+        <span className="inline-block size-1.5 bg-accent" aria-hidden="true" />
+        <span className="font-pixel text-xs text-muted-foreground">response</span>
       </div>
 
-      {/* Response */}
       <div className="border border-border p-6">
         {ex.passage ? (
           <>
@@ -106,10 +100,8 @@ function ExampleContent({ ex }: { ex: (typeof examples)[number] }) {
         ) : ex.tool === "cite" ? (
           <p className="text-sm leading-relaxed text-foreground/90">
             Mukherjee, Siddhartha.{" "}
-            <span className="italic">
-              The Gene: An Intimate History
-            </span>
-            . New York: Scribner, 2016. Epilogue.
+            <span className="italic">The Gene: An Intimate History</span>. New York: Scribner,
+            2016. Epilogue.
           </p>
         ) : (
           <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
@@ -145,33 +137,23 @@ function ExampleContent({ ex }: { ex: (typeof examples)[number] }) {
         )}
       </div>
 
-      {/* Policy + Receipt (dynamic per example, hidden for policy tool) */}
       {ex.policyLabel && (
         <div className="mt-8 border border-border">
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <div className="border-b border-border p-6 sm:border-b-0 sm:border-r">
-              <div className="mb-2 font-pixel text-xs text-muted-foreground">
-                policy
-              </div>
+              <div className="mb-2 font-pixel text-xs text-muted-foreground">policy</div>
               <p className="text-sm">
-                <span className="text-muted-foreground">
-                  {ex.policyLabel}
-                </span>{" "}
-                {ex.policyDetail}
+                <span className="text-muted-foreground">{ex.policyLabel}</span> {ex.policyDetail}
               </p>
             </div>
             <div className="p-6">
-              <div className="mb-2 font-pixel text-xs text-muted-foreground">
-                receipt
-              </div>
+              <div className="mb-2 font-pixel text-xs text-muted-foreground">receipt</div>
               <p className="text-sm tabular-nums">
                 {ex.receiptUsage}
                 <span className="text-muted-foreground"> / </span>
                 <span
                   className={
-                    ex.receiptCost === "no charge"
-                      ? "text-muted-foreground"
-                      : "text-accent"
+                    ex.receiptCost === "no charge" ? "text-muted-foreground" : "text-accent"
                   }
                 >
                   {ex.receiptCost}
@@ -185,17 +167,23 @@ function ExampleContent({ ex }: { ex: (typeof examples)[number] }) {
   );
 }
 
+const tabTriggerClasses =
+  "btn-press font-pixel text-xs px-3 py-2 border transition-colors data-[state=active]:border-foreground data-[state=active]:text-foreground data-[state=inactive]:border-border data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:border-foreground/50 data-[state=inactive]:hover:text-foreground";
+
 export function ExampleCarousel() {
-  const [active, setActive] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const [active, setActive] = useState<ExampleTool>(examples[0].tool);
   const [isPaused, setIsPaused] = useState(false);
   const [minHeight, setMinHeight] = useState<number | undefined>(undefined);
   const measureRef = useRef<HTMLDivElement>(null);
 
   const next = useCallback(() => {
-    setActive((prev) => (prev + 1) % examples.length);
+    setActive((prev) => {
+      const index = examples.findIndex((item) => item.tool === prev);
+      return examples[(index + 1) % examples.length].tool;
+    });
   }, []);
 
-  // Measure all examples to find the tallest and lock container height
   useEffect(() => {
     function measure() {
       if (!measureRef.current) return;
@@ -213,23 +201,59 @@ export function ExampleCarousel() {
   }, []);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (reducedMotion || isPaused) return;
     const timer = setInterval(next, 5000);
     return () => clearInterval(timer);
-  }, [isPaused, next, active]);
-
-  const ex = examples[active];
+  }, [reducedMotion, isPaused, next, active]);
 
   return (
-    <div
+    <Tabs.Root
+      value={active}
+      onValueChange={(value) => setActive(value as ExampleTool)}
       className="relative"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Hidden measurement container — renders all examples to find max height */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Tabs.List
+          aria-label="API examples"
+          className="flex flex-wrap items-center gap-1"
+        >
+          {examples.map((item) => (
+            <Tabs.Trigger
+              key={item.tool}
+              value={item.tool}
+              className={tabTriggerClasses}
+            >
+              {item.tool}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+
+        {!reducedMotion && (
+          <button
+            type="button"
+            onClick={() => setIsPaused((prev) => !prev)}
+            aria-pressed={isPaused}
+            aria-label={isPaused ? "Resume auto-rotation" : "Pause auto-rotation"}
+            className="btn-press inline-flex h-9 items-center gap-2 border border-border px-3 text-xs text-muted-foreground transition-colors hover:border-foreground/50 hover:text-foreground"
+          >
+            {isPaused ? (
+              <>
+                <Play className="size-3.5" aria-hidden="true" />
+                Play
+              </>
+            ) : (
+              <>
+                <Pause className="size-3.5" aria-hidden="true" />
+                Pause
+              </>
+            )}
+          </button>
+        )}
+      </div>
+
       <div
         ref={measureRef}
-        aria-hidden
+        aria-hidden="true"
         className="pointer-events-none invisible absolute left-0 right-0 overflow-hidden"
         style={{ position: "absolute", zIndex: -1 }}
       >
@@ -240,36 +264,26 @@ export function ExampleCarousel() {
         ))}
       </div>
 
-      {/* Tool tabs */}
-      <div className="flex items-center gap-1 mb-6">
-        {examples.map((item, i) => (
-          <button
-            key={item.tool}
-            onClick={() => setActive(i)}
-            className={`btn-press font-pixel text-xs px-3 py-1.5 border transition-colors ${
-              i === active
-                ? "border-foreground text-foreground"
-                : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/50"
-            }`}
-          >
-            {item.tool}
-          </button>
-        ))}
-      </div>
-
-      {/* Animated example */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={active}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      {examples.map((item) => (
+        <Tabs.Content
+          key={item.tool}
+          value={item.tool}
+          tabIndex={0}
           style={minHeight ? { minHeight } : undefined}
         >
-          <ExampleContent ex={ex} />
-        </motion.div>
-      </AnimatePresence>
-    </div>
+          {reducedMotion ? (
+            <ExampleContent ex={item} />
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <ExampleContent ex={item} />
+            </motion.div>
+          )}
+        </Tabs.Content>
+      ))}
+    </Tabs.Root>
   );
 }

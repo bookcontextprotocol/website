@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Signup error:", error);
     return NextResponse.json(
-      { error: "Something went wrong. Please try again." },
+      { error: "Unable to subscribe. Check your email and try again." },
       { status: 500 }
     );
   }

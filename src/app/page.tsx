@@ -31,8 +31,9 @@ export default function Home() {
         </div>
       </nav>
 
+      <main id="main" className="scroll-anchor">
       {/* Hero */}
-      <section id="main" className="relative mx-auto flex max-w-5xl flex-col px-6 pt-32 pb-20">
+      <section className="relative mx-auto flex max-w-5xl flex-col px-6 pt-32 pb-20">
         {/* Decorative glyph */}
         <div
           aria-hidden="true"
@@ -97,7 +98,7 @@ export default function Home() {
         <div className="border-t border-border" />
       </div>
 
-      <section id="spec" className="mx-auto max-w-5xl px-6 py-20">
+      <section id="spec" className="scroll-anchor mx-auto max-w-5xl px-6 py-20">
         <FadeIn>
           <div className="flex items-center gap-2 mb-2">
             <span className="inline-block size-1.5 bg-accent" />
@@ -305,13 +306,13 @@ export default function Home() {
         <div className="border-t border-border" />
       </div>
 
-      <section id="waitlist" className="mx-auto max-w-5xl px-6 py-20">
+      <section id="waitlist" className="scroll-anchor mx-auto max-w-5xl px-6 py-20">
         <FadeIn>
           <h2 className="mb-4 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
             BCP is forming now
           </h2>
           <p className="mb-8 max-w-xl text-pretty leading-relaxed text-foreground">
-            We&apos;re building the spec in the open. Drop your email and we&apos;ll keep you posted as things take shape.
+            BCP is building the spec in the open. Drop your email for spec updates and early access as things take shape.
           </p>
           <SignupForm />
           <div className="mt-4">
@@ -319,11 +320,12 @@ export default function Home() {
               href="mailto:hello@bookcontextprotocol.com"
               className="link-underline text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
-              Or email us directly &rarr;
+              Or email hello@bookcontextprotocol.com &rarr;
             </a>
           </div>
         </FadeIn>
       </section>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-border">
