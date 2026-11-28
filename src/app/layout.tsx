@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import { GeistPixelSquare } from "geist/font/pixel";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import Script from "next/script";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -56,6 +57,10 @@ export default function RootLayout({
       >
         {children}
         <Analytics />
+        <Script id="ipblender-config" strategy="afterInteractive">
+          {`window.ipb=window.ipb||function(){(window.ipb.q=window.ipb.q||[]).push(arguments)};window.ipb.l=+new Date();window.ipb('config','site_6ddb31eee0c9455b','ipb_d75301863e422b14f0f1ae09be2eba3d0581a9842407a0dddc74fab54e5dad39');`}
+        </Script>
+        <Script id="ipblender" src="https://www.ipblender.com/dist/ipblender.min.js" strategy="afterInteractive" />
       </body>
     </html>
   );
